@@ -61,6 +61,8 @@ impl App {
                 );
                 if Some(&session_id) == self.agent.active_session_id.as_ref() {
                     if action == "mcp_sync"
+                        || action == "mcp_updated"
+                        || det_str.contains("mcp_manage")
                         || det_str.contains("mcp_configure_session")
                         || det_str.contains("activate_extension")
                         || det_str.contains("mcp_remove_server")

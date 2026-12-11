@@ -170,6 +170,7 @@ pub fn map_core_event_to_bridge(sid: &str, event: AgentSessionEvent) -> Option<C
             let content = msg.content.as_deref().unwrap_or_default();
             if content.contains("MCP server ")
                 || content.contains("Extension ")
+                || content.contains("mcp_manage")
                 || content.contains("mcp_configure_session")
                 || content.contains("activate_extension")
                 || content.contains("mcp_remove_server")
@@ -929,16 +930,15 @@ pub fn spawn_core_bridge_worker(
                 CoreBridgeCommand::RefreshQuota { provider } => {
                     let pool = pool.clone();
                     let quota_tx = worker_tx.clone();
-                    let prov = provider.clone();
                     tasks.push(tokio::spawn(async move {
                         let summary = ragasukma_core::llm::usage::get_usage_summary_from_pool(
                             &pool,
-                            Some(&prov),
+                            Some(&provider),
                             None,
                         )
                         .await;
 
-                        emit_usage_quota_result(&quota_tx, prov, summary).await;
+                        emit_usage_quota_result(&quota_tx, provider, summary).await;
                     }));
                 }
                 CoreBridgeCommand::RefreshAccountQuota {
@@ -946,8 +946,8 @@ pub fn spawn_core_bridge_worker(
                     account_id,
                 } => {
                     let quota_tx = worker_tx.clone();
-                    let prov = provider.clone();
-                    let acc_id = account_id.clone();
+                    let prov = provider;
+                    let acc_id = account_id;
                     tasks.push(tokio::task::spawn_blocking(move || {
                         let result = match prov.to_lowercase().as_str() {
                             p if p.contains("antigravity") => {
